@@ -174,7 +174,7 @@ Loads all runtime configuration from environment variables (12-factor). Returns 
 Wires sender adapters based on `ENABLED_SENDERS`. The single public function:
 
 ```go
-func BuildCompositeSender(cfg config.Config) (
+func BuildCompositeSender(cfg config.Config, wrappers ...SenderWrapper) (
     application.ClockCommandSender,
     []application.ReadinessChecker,
     func(),   // cleanup function
@@ -185,7 +185,7 @@ func BuildCompositeSender(cfg config.Config) (
 For each enabled sender (`mqtt`, `rest`), it:
 
 1. Creates the adapter via `mqtt.NewSender` or `rest.NewSender`
-2. Registers it as both a sender and a readiness checker
+2. Registers it as both a sender (passed through any `wrappers`, which the server uses to record dispatch metrics) and a readiness checker
 3. Chains cleanup functions (e.g. `mqtt.Close()`)
 4. Wraps all senders in a `composite.Sender`
 
