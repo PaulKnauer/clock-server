@@ -62,14 +62,14 @@ func main() {
 		}
 	}
 
-	sender, checkers, cleanup, err := bootstrap.BuildCompositeSender(cfg)
+	m := metrics.NewMetrics()
+	sender, checkers, cleanup, err := bootstrap.BuildCompositeSender(cfg, m.InstrumentSender)
 	if err != nil {
 		log.Fatalf("build senders: %v", err)
 	}
 	defer cleanup()
 
 	dispatcher := application.NewCommandDispatcher(sender)
-	m := metrics.NewMetrics()
 	handler := api.NewHandlerWithOptions(
 		dispatcher,
 		cfg.AuthCredentials,
